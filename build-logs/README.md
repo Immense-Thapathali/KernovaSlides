@@ -26,8 +26,8 @@ workflow runs this after every merge to `main` and commits the result.
 
 ## Latest successful capture
 
-- Captured: 2027-01-02T13:06:51.552Z
-- Source commit: `0c7ae61ab3d4c3eef970feb12fd494ec2482d615`
+- Captured: 2027-01-02T16:11:47.404Z
+- Source commit: `cf62b52d120113231d49ef1cfabc1377f67cfe38`
 - Uncommitted changes present at capture time: no
 - Browser: Chromium, 1600 x 900, light and dark themes
 - Build: **mock output, not a real LaTeX compile**
@@ -43,7 +43,7 @@ screens show labelled mock output.
 | [01-homepage-light.png](./screenshots/01-homepage-light.png) | Homepage, light theme |
 | [02-new-project-page.png](./screenshots/02-new-project-page.png) | New project form with the Typst engine selected |
 | [03-homepage-dark.png](./screenshots/03-homepage-dark.png) | Homepage, dark theme |
-| [04-editor-workspace-light.png](./screenshots/04-editor-workspace-light.png) | Default light workspace: slide thumbnails, preview and slide properties |
+| [04-editor-workspace-light.png](./screenshots/04-editor-workspace-light.png) | Default light workspace: slide thumbnails, slide and notes |
 | [05-command-buttons-toolbar.png](./screenshots/05-command-buttons-toolbar.png) | Command bar: save, layouts, slide actions, export and presentation |
 | [06-ai-assistant-panel.png](./screenshots/06-ai-assistant-panel.png) | Offline fake AI provider: consent, request and proposed diff; not applied |
 | [07-build-jobs-mock-output.png](./screenshots/07-build-jobs-mock-output.png) | Successful Build all; mock output |
@@ -60,6 +60,6 @@ screens show labelled mock output.
 | [18-new-slide-layouts.png](./screenshots/18-new-slide-layouts.png) | New text slide dialog with the layout gallery |
 | [19-code-only.png](./screenshots/19-code-only.png) | Code-only editor layout |
 | [23-source-editing.png](./screenshots/23-source-editing.png) | Source editing beside the preview, opened with Edit source |
-| [20-preview-only.png](./screenshots/20-preview-only.png) | Preview only: slide and properties panels hidden |
+| [20-preview-only.png](./screenshots/20-preview-only.png) | Preview only: slide panel hidden |
 | [21-toolchain.png](./screenshots/21-toolchain.png) | Detected local toolchain availability |
 | [22-keyboard-shortcuts.png](./screenshots/22-keyboard-shortcuts.png) | Keyboard shortcuts reference |

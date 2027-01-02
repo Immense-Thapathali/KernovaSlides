@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2027-01-02T13:06:51.552Z",
-  "sourceCommit": "0c7ae61ab3d4c3eef970feb12fd494ec2482d615",
+  "capturedAt": "2027-01-02T16:11:47.404Z",
+  "sourceCommit": "cf62b52d120113231d49ef1cfabc1377f67cfe38",
   "workingTreeDirty": false,
   "viewport": {
     "width": 1600,
@@ -9,14 +9,14 @@
   "builder": "mock",
   "aiProvider": "fake",
   "job": {
-    "id": "c763e9ca-1544-4f14-a47f-6801342896dc",
+    "id": "416dd527-6590-4858-8a72-762ba20edbd1",
     "kind": "build-all",
     "slideId": null,
     "quality": null,
     "status": "succeeded",
     "progress": 1,
-    "startedAt": "2027-01-02T13:06:43.026Z",
-    "finishedAt": "2027-01-02T13:06:43.509Z",
+    "startedAt": "2027-01-02T16:11:39.542Z",
+    "finishedAt": "2027-01-02T16:11:40.197Z",
     "compiler": "pdflatex",
     "builderMode": "mock",
     "currentSlideId": null,
@@ -118,7 +118,7 @@
     },
     {
       "file": "04-editor-workspace-light.png",
-      "description": "Default light workspace: slide thumbnails, preview and slide properties"
+      "description": "Default light workspace: slide thumbnails, slide and notes"
     },
     {
       "file": "05-command-buttons-toolbar.png",
@@ -186,7 +186,7 @@
     },
     {
       "file": "20-preview-only.png",
-      "description": "Preview only: slide and properties panels hidden"
+      "description": "Preview only: slide panel hidden"
     },
     {
       "file": "21-toolchain.png",
