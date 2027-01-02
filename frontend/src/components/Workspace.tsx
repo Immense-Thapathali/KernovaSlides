@@ -379,7 +379,6 @@ export function Workspace() {
   } = useWorkspace()
   const source = useSourceWorkspace()
   const sourceEditor = useRef<SourceEditorHandle>(null)
-  const pickImage = useCallback(() => sourceEditor.current?.pickImage(), [])
   const {
     info: document,
     busy: documentBusy,
@@ -458,8 +457,6 @@ export function Workspace() {
   const activeBuffer = source.activePath
     ? source.buffers[source.activePath]
     : undefined
-  const canInsertImage =
-    !loading && view !== 'preview' && !!imageSource(source.activePath)
   const canInsertSnippet =
     !!project &&
     !loading &&
@@ -471,6 +468,8 @@ export function Workspace() {
   const actionPending = useRef(false)
   const selected =
     project?.slides.find((slide) => slide.id === selectedId) ?? null
+  const sourceShown = view !== 'preview' && !!imageSource(source.activePath)
+  const canInsertImage = !loading && (sourceShown || selected?.type === 'text')
   const { checking, outputs } = useBuildOutputs(
     loading ? null : (project?.manifest ?? null),
     selected && view !== 'code' && selected.type !== 'interactive'
@@ -615,6 +614,26 @@ export function Workspace() {
     void source.jumpTo({ path, line })
   }
 
+  // From the slide view the editor is not open yet, so pick the picture first.
+  const imagePicker = useRef<HTMLInputElement>(null)
+  const chosenImages = useRef<{ path: string; files: File[] } | null>(null)
+  function pickImage() {
+    if (sourceShown) sourceEditor.current?.pickImage()
+    else imagePicker.current?.click()
+  }
+  function addImages(files: File[]) {
+    if (!files.length || selected?.type !== 'text') return
+    const path = primaryFile(selected)
+    chosenImages.current = { path, files }
+    openSource(path)
+  }
+  const takeImages = useCallback((path: string) => {
+    const chosen = chosenImages.current
+    if (chosen?.path !== path) return []
+    chosenImages.current = null
+    return chosen.files
+  }, [])
+
   function jump(problem: Diagnostic) {
     if (!problem.file) return
     // Keep the preview on the slide whose source is being shown.
@@ -738,6 +757,7 @@ export function Workspace() {
         engine={engine}
         onAssetNotice={setNotice}
         onHistoryChange={trackEdits}
+        takeImages={takeImages}
       />
     </Suspense>
   )
@@ -1401,8 +1421,8 @@ export function Workspace() {
         name="Insert image"
         tip={
           canInsertImage
-            ? 'Insert an image at the cursor'
-            : 'Open a slide source file to insert an image'
+            ? 'Add a picture to this slide'
+            : 'Select a text slide to add a picture'
         }
         disabled={!canInsertImage}
         onClick={pickImage}
@@ -2206,8 +2226,7 @@ export function Workspace() {
             title: 'Insert image',
             group: 'Source',
             disabled: !canInsertImage,
-            disabledReason:
-              'Open a Beamer or Typst source file to insert an image.',
+            disabledReason: 'Select a text slide to add a picture.',
             run: pickImage,
           },
         ]}
@@ -2265,6 +2284,19 @@ export function Workspace() {
           </Button>
         </form>
       </Dialog>
+      <input
+        ref={imagePicker}
+        type="file"
+        accept=".png,.jpg,.jpeg,.pdf"
+        multiple
+        hidden
+        aria-label="Choose a picture"
+        onChange={(event) => {
+          const files = Array.from(event.currentTarget.files ?? [])
+          event.currentTarget.value = ''
+          addImages(files)
+        }}
+      />
       <Backstage
         open={backstage}
         onClose={() => setBackstage(false)}
@@ -2287,6 +2319,7 @@ export function Workspace() {
           project={loading ? null : project}
           jobs={jobs}
           startId={preflight.startId}
+          onBuildAll={canBuildAll ? () => build(null) : undefined}
           onClose={() => setPreflight(null)}
           onStart={() => {
             // The show reads notes from disk.

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add a picture from the slide view, and a video file from the Video button.
+- Tab no longer reaches the delete button in the text panel.
+- The finished PDF download is brought into view, and the slide show check
+  can build all slides.
+
 - Kernova Slides is now released under the MIT License.
 - New workspace layout: the slide fills the window, the ribbon has large captioned
   buttons in named groups, and the slide list shows only numbers and pictures.

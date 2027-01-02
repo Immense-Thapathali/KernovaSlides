@@ -1022,6 +1022,23 @@ export function SourceExplorer({
             />
           </label>
           {creating === 'text' && <SlideLayoutGallery />}
+          {creating === 'video' && (
+            <label>
+              Use a video from this computer
+              <input
+                type="file"
+                accept=".mp4,.webm"
+                onChange={(event) => {
+                  const files = Array.from(event.currentTarget.files ?? [])
+                  if (!files.length) return
+                  setCreating(null)
+                  setTitle('')
+                  void importDroppedVideos(files, selectedId ?? undefined)
+                }}
+              />
+              <small>Or enter a title to animate one with code.</small>
+            </label>
+          )}
           <Button tone="primary" type="submit" disabled={!title.trim()}>
             Create
           </Button>

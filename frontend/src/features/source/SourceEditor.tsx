@@ -56,7 +56,7 @@ import { Button, EmptyState, Skeleton } from '../../ui'
 import { sourceHighlight, sourceTheme } from './editorTheme'
 import { fileKind } from './fileIcon'
 import { loadLanguage } from './languages'
-import { imageSource } from './assetSource'
+import { imageInsertAt, imageSource } from './assetSource'
 import { FORMAT_MARKUP, type FormatId } from './formatting'
 import { useCommands } from '../keyboard/manager'
 import { restoreLineEndings, toLf } from './lineEndings'
@@ -98,6 +98,8 @@ export interface SourceEditorProps {
   onAssetNotice?: (message: string) => void
   /** Reports whether the open file has edits to undo or redo. */
   onHistoryChange?: (history: EditHistory) => void
+  /** Pictures chosen before this source was open, to insert once it is. */
+  takeImages?: (path: string) => File[]
 }
 
 class SeverityMarker extends GutterMarker {
@@ -179,6 +181,7 @@ export const SourceEditor = forwardRef<SourceEditorHandle, SourceEditorProps>(
       className = '',
       onAssetNotice,
       onHistoryChange,
+      takeImages,
     },
     ref,
   ) {
@@ -263,11 +266,16 @@ export const SourceEditor = forwardRef<SourceEditorHandle, SourceEditorProps>(
               )
               break
             }
-            const insert =
+            let insert =
               engine === 'beamer'
                 ? `\\includegraphics[width=\\linewidth,height=0.5\\textheight,keepaspectratio]{${asset.path}}`
                 : `#image("/${asset.path}", width: 100%, height: 50%, fit: "contain")`
-            const at = pending.at
+            const at = imageInsertAt(
+              editor.state.doc.toString(),
+              pending.at,
+              engine,
+            )
+            if (at !== pending.at) insert = `\n${insert}\n`
             editor.dispatch({
               changes: { from: at, insert },
               selection: { anchor: at + insert.length },
@@ -353,14 +361,8 @@ export const SourceEditor = forwardRef<SourceEditorHandle, SourceEditorProps>(
         redo(view.current)
         view.current.focus()
       },
-      pickImage: () => {
-        if (
-          shown.current === useSourceStore.getState().activePath &&
-          imageSource(shown.current)
-        ) {
-          picker.current?.click()
-        }
-      },
+      // Checked again once a file is chosen, when the slide source has loaded.
+      pickImage: () => picker.current?.click(),
     }))
 
     useEffect(() => {
@@ -482,6 +484,8 @@ export const SourceEditor = forwardRef<SourceEditorHandle, SourceEditorProps>(
         const pending = useSourceStore.getState().jump
         if (pending?.path === path)
           applyJump(view.current, pending.line, pending.column)
+        const images = takeImages?.(path)
+        if (images?.length) void importImages(images)
       })()
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activePath, engine, ready])
