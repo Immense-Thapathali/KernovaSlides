@@ -243,12 +243,12 @@ function beamerBody(name: ComponentName, title: string, values: Values): string 
       break;
     case 'comparison': {
       const side = (key: 'left' | 'right') => [
-        `  \\kvpanel{${value(`${key}Heading`)}}{%`,
+        `  {${value(`${key}Heading`)}}{%`,
         '    \\begin{itemize}',
         ...(values[`${key}Points`] as string[]).map((point) => `      \\item{} ${escapeLatex(point)}`),
         '    \\end{itemize}}',
       ].join('\n');
-      body = `${side('left')}\\hfill\n${side('right')}${takeaway}`;
+      body = `  \\kvcomparison\n${side('left')}\n${side('right')}${takeaway}`;
       break;
     }
     case 'timeline': {
@@ -264,9 +264,9 @@ function beamerBody(name: ComponentName, title: string, values: Values): string 
         .map((term) => `    \\kvterm{${term.symbol}}{${escapeLatex(term.meaning)}}`);
       body = [
         `  \\kvequation{${values.equation as string}}`,
-        '  \\begin{tabular}{@{}r@{\\quad}l@{}}',
+        '  {\\centering\\begin{tabular}{@{}r@{\\quad}l@{}}',
         ...terms,
-        `  \\end{tabular}\\par${takeaway}`,
+        `  \\end{tabular}\\par}${takeaway}`,
       ].join('\n');
       break;
     }
@@ -308,7 +308,7 @@ const TYPST_KIT = `// Kernova Slides visual components. Colours follow the deck 
   block(text(size: 2em, weight: "bold", fill: ink, title))
   block(line(length: 4em, stroke: 4pt + accent))
   if subtitle != none { block(text(size: 1.05em, fill: muted, subtitle)) }
-  if byline != none { block(above: 1.6em, text(size: 0.7em, fill: muted, byline)) }
+  if byline != none { block(above: 1.6em, text(size: 0.75em, fill: muted, byline)) }
 })
 
 #let kv-takeaway(body) = block(
@@ -321,7 +321,7 @@ const TYPST_KIT = `// Kernova Slides visual components. Colours follow the deck 
 #let kv-comparison(left, right, takeaway: none) = {
   let side((heading, points)) = {
     block(text(weight: "bold", fill: accent, heading))
-    set text(size: 0.8em)
+    set text(size: 0.85em)
     list(..points)
   }
   grid(
@@ -349,14 +349,14 @@ const TYPST_KIT = `// Kernova Slides visual components. Colours follow the deck 
       align(center + horizon, text(fill: white, weight: "bold", str(index + 1))),
     )),
     ..steps.map(((label, _)) => text(size: 0.85em, weight: "bold", fill: ink, label)),
-    ..steps.map(((_, detail)) => text(size: 0.65em, fill: muted, detail)),
+    ..steps.map(((_, detail)) => text(size: 0.75em, fill: muted, detail)),
   )
   v(1fr)
 }
 
 #let kv-equation(equation, terms, takeaway: none) = {
   block(width: 100%, inset: 0.7em, radius: 8pt, fill: tint, align(center, text(size: 1.4em, equation)))
-  align(center, block(text(size: 0.75em, grid(
+  align(center, block(text(size: 0.85em, grid(
     columns: 2,
     column-gutter: 1em,
     row-gutter: 0.6em,
@@ -375,9 +375,22 @@ const BEAMER_KIT = String.raw`% Kernova Slides visual components. Colours follow
   \if\relax\detokenize{#3}\relax\else{\large\color{fg!70}#3\par}\fi
   \if\relax\detokenize{#4}\relax\else{\bigskip\footnotesize\color{fg!70}#4\par}\fi
 }
+\providecommand{\kvpanelbody}[2]{%
+  {\bfseries\color{structure.fg}#1\par}\smallskip\small #2}
+% Both panels take the height of the taller one, so long points stay inside.
+\ifdefined\kvmeasure\else\newsavebox{\kvmeasure}\newlength{\kvpanelheight}\fi
+\providecommand{\kvfit}[1]{%
+  \sbox{\kvmeasure}{\begin{minipage}{0.45\textwidth}#1\end{minipage}}%
+  \ifdim\dimexpr\ht\kvmeasure+\dp\kvmeasure\relax>\kvpanelheight
+    \setlength{\kvpanelheight}{\dimexpr\ht\kvmeasure+\dp\kvmeasure\relax}%
+  \fi
+}
 \providecommand{\kvpanel}[2]{%
-  \colorbox{structure.fg!10}{\parbox[t][0.5\textheight][t]{0.45\textwidth}{%
-    {\bfseries\color{structure.fg}#1\par}\smallskip\small #2}}%
+  \colorbox{structure.fg!10}{\parbox[t][\dimexpr\kvpanelheight+1em\relax][t]{0.45\textwidth}{\kvpanelbody{#1}{#2}}}%
+}
+\providecommand{\kvcomparison}[4]{%
+  \setlength{\kvpanelheight}{0pt}\kvfit{\kvpanelbody{#1}{#2}}\kvfit{\kvpanelbody{#3}{#4}}%
+  \noindent\kvpanel{#1}{#2}\hfill\kvpanel{#3}{#4}\par
 }
 \providecommand{\kvtakeaway}[1]{%
   \par\medskip{\color{structure.fg}\rule[-0.35em]{3pt}{1.3em}}\hspace{0.6em}{\small #1}\par
@@ -386,7 +399,7 @@ const BEAMER_KIT = String.raw`% Kernova Slides visual components. Colours follow
   \begin{minipage}[t]{#1\textwidth}\centering
     {\setlength{\fboxsep}{6pt}\colorbox{structure.fg}{\color{white}\bfseries #2}\par}\medskip
     {\small\bfseries #3\par}\smallskip
-    {\scriptsize\color{fg!70}#4\par}
+    {\footnotesize\color{fg!70}#4\par}
   \end{minipage}%
 }
 \providecommand{\kvequation}[1]{%
