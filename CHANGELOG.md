@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- AI agents can compose designed hero, comparison, timeline and equation slides
+  with the new `list_components` tool.
 - Kernova Slides is now released under the MIT License.
 - New workspace layout: the slide fills the window, the ribbon has large captioned
   buttons in named groups, and the slide list shows only numbers and pictures.

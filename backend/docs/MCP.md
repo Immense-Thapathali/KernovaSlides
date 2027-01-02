@@ -107,7 +107,8 @@ Windows:
 | `search_files` | Literal text search with file, byte and result limits. |
 | `list_checkpoints` | List recent checkpoint metadata without exposing saved file contents. |
 | `restore_checkpoint` | Restore a checkpoint only with explicit `confirm: true`; first saves the current state. |
-| `create_slide` | Create a text or video slide. |
+| `list_components` | List designed slide components and their content limits. See [Visual authoring](../../docs/VISUAL_AUTHORING.md). |
+| `create_slide` | Create a text or video slide, optionally from a component. |
 | `update_slide` | Patch title, notes, depth, caption or scene class. |
 | `duplicate_slide` | Duplicate a slide. |
 | `reorder_slides` | Replace the complete slide order. |
