@@ -489,6 +489,8 @@ export function SlideTextPanel({
                 {part.canRemove && (
                   <IconButton
                     label={`Remove ${name.toLowerCase()}`}
+                    // Tab moves between text boxes; an empty box + Backspace removes.
+                    tabIndex={-1}
                     // Keeps a field that is being cleared from saving first.
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => remove(index)}

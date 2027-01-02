@@ -23,6 +23,7 @@ export function PresentPreflight({
   startId = null,
   onClose,
   onStart,
+  onBuildAll,
 }: {
   open: boolean
   project: Project | null
@@ -31,6 +32,7 @@ export function PresentPreflight({
   startId?: string | null
   onClose: () => void
   onStart: () => void
+  onBuildAll?: () => void
 }) {
   const [filter, setFilter] = useState<DepthFilter>('full')
   const [fullscreen, setFullscreen] = useState(true)
@@ -218,6 +220,14 @@ export function PresentPreflight({
             <span className="presenter-start-note">{startNote}</span>
           )}
         </span>
+        {onBuildAll && !pending && warnings.length > 0 && (
+          <Button
+            tone={slides.length ? undefined : 'primary'}
+            onClick={onBuildAll}
+          >
+            Build all slides
+          </Button>
+        )}
         <Button
           tone="primary"
           disabled={pending || !slides.length}

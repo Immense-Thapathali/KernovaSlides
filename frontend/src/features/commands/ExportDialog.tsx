@@ -114,6 +114,12 @@ export function ExportDialog({
 
   const done = status?.state === 'succeeded'
   const link = status?.downloadUrl ?? (done ? downloadUrl : undefined)
+  const downloadLink = useRef<HTMLAnchorElement>(null)
+  // The result sits at the end of a long form; bring it into view.
+  useEffect(() => {
+    downloadLink.current?.scrollIntoView?.({ block: 'center' })
+    downloadLink.current?.focus()
+  }, [link])
 
   return (
     <Dialog title="Export PDF" onClose={onClose}>
@@ -297,7 +303,8 @@ export function ExportDialog({
               {status?.message ?? 'Export complete.'}{' '}
               {link && (
                 <a
-                  className="button button-secondary button-small"
+                  ref={downloadLink}
+                  className="button button-primary button-small"
                   href={link}
                   download="kernova-slides-handout.pdf"
                 >
