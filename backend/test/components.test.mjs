@@ -52,6 +52,9 @@ test('component text is escaped and content limits are enforced', () => {
     () => componentSource('beamer', 'equation', 'Title', { ...equation, equation: 'x $ \\input{a}' }),
     /must not contain/,
   );
+  for (const math of ['\\input{a}', 'x}{y', '\\end{frame}']) {
+    assert.throws(() => componentSource('beamer', 'equation', 'Title', { ...equation, equation: math }), { code: 'INVALID_SLIDE' });
+  }
 });
 
 test('composing adds the editable kit once and writes nothing when content is invalid', async (t) => {

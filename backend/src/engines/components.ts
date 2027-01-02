@@ -181,8 +181,23 @@ function checkString(value: unknown, field: ComponentField, name: string): strin
     fail(`${name} is longer than ${field.maxLength} characters and would not fit. Shorten it or split the slide.`);
   }
   // These would leave math mode, comment out the rest of the line or run code.
-  if (field.type === 'math' && /[$%#]/.test(clean)) fail(`${name} must not contain $, % or #.`);
+  if (field.type === 'math') {
+    if (/[$%#]/.test(clean)) fail(`${name} must not contain $, % or #.`);
+    if (/\\(?:input|include|write|openin|openout|read|catcode|csname|def|end)(?![a-zA-Z])/.test(clean)) {
+      fail(`${name} may only contain math.`);
+    }
+    if (!balanced(clean)) fail(`${name} has unbalanced braces.`);
+  }
   return clean;
+}
+
+function balanced(math: string) {
+  let depth = 0;
+  for (const brace of math.replace(/\\./g, '').match(/[{}]/g) ?? []) {
+    depth += brace === '{' ? 1 : -1;
+    if (depth < 0) return false;
+  }
+  return depth === 0;
 }
 
 const typstString = (value: unknown) => JSON.stringify(value);
