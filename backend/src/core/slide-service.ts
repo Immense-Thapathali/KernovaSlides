@@ -1,5 +1,6 @@
 import { getEngine } from '../engines/index.js';
 import { isSlideLayout, layoutSource } from '../engines/layouts.js';
+import { componentKit, componentSource } from '../engines/components.js';
 import type { SlideEngine } from '../engines/types.js';
 import { deckEngine, isImportedVideoSlide } from './model.js';
 import { canonicalSlideOrder } from './model.js';
@@ -209,6 +210,7 @@ export class SlideService {
     imported?: { mediaPath: string; posterPath: string },
     sectionId?: string,
     parameters?: unknown,
+    component?: { name: string; content: unknown },
   ): Promise<SlideSummary> {
     if (type !== 'text' && type !== 'video' && type !== 'interactive') {
       throw new ProjectError('INVALID_SLIDE', 'Slide type must be text, video, or interactive.');
@@ -220,6 +222,9 @@ export class SlideService {
     if (!cleanTitle) throw new ProjectError('INVALID_SLIDE', 'Slide title must not be empty.');
     if (layout !== undefined && (type !== 'text' || !isSlideLayout(layout))) {
       throw new ProjectError('INVALID_SLIDE', 'Choose a supported layout for a text slide.');
+    }
+    if (component && (type !== 'text' || layout !== undefined)) {
+      throw new ProjectError('INVALID_SLIDE', 'A component applies to a text slide and replaces its layout.');
     }
     if (type !== 'interactive' && parameters !== undefined) {
       throw new ProjectError('INVALID_SLIDE', 'Parameter declarations are only valid for interactive slides.');
@@ -254,6 +259,10 @@ export class SlideService {
     if (await this.store.exists(directory)) {
       throw new ProjectError('SLIDE_ALREADY_EXISTS', `Slide directory already exists: ${id}`);
     }
+    // Validated before anything is written.
+    const composed = component
+      ? componentSource(engine.id, component.name, cleanTitle, component.content)
+      : undefined;
     const sections = manifest.sections?.map((section) => ({
       ...section,
       slides: [...section.slides],
@@ -297,6 +306,10 @@ export class SlideService {
     };
 
     try {
+      const kit = componentKit[engine.id];
+      if (composed !== undefined && !(await this.store.exists(kit.path))) {
+        await this.store.writeTextAtomic(kit.path, kit.contents);
+      }
       await this.store.writeTextAtomic(`${directory}/slide.json`, serialize(metadata));
       if (metadata.type === 'interactive') {
         await this.store.writeTextAtomic(`${directory}/${metadata.script}`, '');
@@ -308,9 +321,9 @@ export class SlideService {
       } else if (type !== 'video' || !imported) {
         await this.store.writeTextAtomic(
           `${directory}/${type === 'text' ? engine.sourceFilename : 'scene.py'}`,
-          isSlideLayout(layout)
+          composed ?? (isSlideLayout(layout)
             ? layoutSource(engine.id, layout, cleanTitle)
-            : type === 'text' ? engine.starterSlide(cleanTitle) : '',
+            : type === 'text' ? engine.starterSlide(cleanTitle) : ''),
         );
       }
       await this.project.saveManifest(nextManifest);

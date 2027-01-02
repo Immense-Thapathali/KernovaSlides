@@ -118,13 +118,21 @@ const latexEscapes: Record<string, string> = {
   '|': '\\textbar{}',
 };
 
-export function layoutSource(engine: Engine, layout: SlideLayout, title: string): string {
-  // Titles are metadata, not markup; keep them on one source line.
-  const oneLine = Array.from(title, (char) =>
+export function oneLine(value: string): string {
+  return Array.from(value, (char) =>
     char.charCodeAt(0) < 32 || char === '\x7f' ? ' ' : char,
   ).join('').replace(/\s+/g, ' ').trim();
+}
+
+export function escapeLatex(value: string): string {
+  return value.replace(/[\\{}$&#%_^~<>|]/g, (char) => latexEscapes[char]!);
+}
+
+export function layoutSource(engine: Engine, layout: SlideLayout, title: string): string {
+  // Titles are metadata, not markup; keep them on one source line.
+  const cleanTitle = oneLine(title);
   if (engine === 'typst') {
-    const heading = `#text(${JSON.stringify(oneLine)})`;
+    const heading = `#text(${JSON.stringify(cleanTitle)})`;
     if (layout === 'section') return `= ${heading}\n`;
     // These have no slide heading: the first has its own, the others are all content.
     if (layout === 'blank' || layout === 'full-image') return `${typstBodies[layout]}\n`;
@@ -133,7 +141,7 @@ export function layoutSource(engine: Engine, layout: SlideLayout, title: string)
     }
     return `== ${heading}\n\n${typstBodies[layout]}\n`;
   }
-  const heading = oneLine.replace(/[\\{}$&#%_^~<>|]/g, (char) => latexEscapes[char]!);
+  const heading = escapeLatex(cleanTitle);
   if (layout === 'section') {
     return [
       `\\section{${heading}}`,

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { COMPONENT_NAMES } from '../engines/components.js';
 import { SLIDE_LAYOUTS } from '../engines/layouts.js';
 
 export const emptySchema = z.object({});
@@ -8,6 +9,8 @@ export const slideCreateSchema = z.object({
   title: z.string().min(1),
   afterId: z.string().optional(),
   layout: z.enum(SLIDE_LAYOUTS).describe('Optional starter source for text slides only. Omit for a blank slide.').optional(),
+  component: z.enum(COMPONENT_NAMES).describe('Optional designed component for a text slide; see list_components. Use instead of layout, with content.').optional(),
+  content: z.record(z.string(), z.unknown()).describe('Fields of the chosen component.').optional(),
   mediaPath: z.string().optional(),
   posterPath: z.string().optional(),
   sectionId: z.string().optional(),

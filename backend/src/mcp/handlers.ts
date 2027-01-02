@@ -27,6 +27,7 @@ import { searchFilesSchema, searchProjectFiles } from '../core/project-search.js
 import { isSearchExcludedName, isSearchExcludedPath as reservedPath } from '../core/project-search-text.js';
 import { withProjectLock } from '../core/project-lock.js';
 import { validateSourceWrite } from '../core/source-write.js';
+import { listComponents } from '../engines/components.js';
 import * as schemas from './schemas.js';
 import { runTerminalCommand } from './terminal.js';
 import {
@@ -662,6 +663,15 @@ export async function createMcpContext(
     };
   });
 
+  register('list_components', 'List the designed slide components for this deck\'s engine: what each is for, its fields with length limits, and an example. Call before create_slide with a component.', schemas.emptySchema, async () => {
+    const engine = deckEngine((await context.builds.projectSnapshot()).manifest);
+    return {
+      engine,
+      components: listComponents(engine),
+      summary: 'Pass component, title and content to create_slide, then build_slide and render_preview to check the result.',
+    };
+  });
+
   register('create_slide', 'Create a text, video, or interactive slide and insert it after an optional slide id. Interactive slides include a JavaScript source, fallback PNG, and validated parameter declarations. Optionally seed a text slide with a layout, or create an imported video slide from existing mediaPath and posterPath assets. Returns the new slide summary. Errors: INVALID_SLIDE or SLIDE_ALREADY_EXISTS.', schemas.slideCreateSchema, async (args) => {
     if ((args.mediaPath === undefined) !== (args.posterPath === undefined)) {
       throw new ProjectError(
@@ -672,6 +682,9 @@ export async function createMcpContext(
     const imported = args.mediaPath && args.posterPath
       ? { mediaPath: args.mediaPath, posterPath: args.posterPath }
       : undefined;
+    if (args.content !== undefined && args.component === undefined) {
+      throw new ProjectError('INVALID_SLIDE', 'content needs a component.');
+    }
     const slide = await context.slides.create(
       args.type,
       args.title,
@@ -680,6 +693,7 @@ export async function createMcpContext(
       imported,
       args.sectionId,
       args.parameters,
+      args.component ? { name: args.component, content: args.content ?? {} } : undefined,
     );
     return { slide, summary: `Created slide ${slide.id}.` };
   });

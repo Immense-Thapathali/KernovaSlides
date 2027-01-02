@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "tools": [
     "preflight_deck",
     "project_health",
@@ -19,6 +19,7 @@
     "delete_section",
     "reorder_sections",
     "update_project_settings",
+    "list_components",
     "create_slide",
     "update_slide",
     "duplicate_slide",
@@ -83,6 +84,17 @@
         "type": { "type": "string", "enum": ["text", "video", "interactive"] },
         "title": { "type": "string", "minLength": 1 },
         "afterId": { "type": "string" },
+        "component": {
+          "type": "string",
+          "description": "Optional designed component for a text slide; see list_components. Use instead of layout, with content.",
+          "enum": ["hero", "comparison", "timeline", "equation"]
+        },
+        "content": {
+          "type": "object",
+          "description": "Fields of the chosen component.",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": {}
+        },
         "mediaPath": { "type": "string" },
         "posterPath": { "type": "string" },
         "sectionId": { "type": "string" },

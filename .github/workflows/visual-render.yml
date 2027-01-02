@@ -1,0 +1,65 @@
+name: Render slide components
+
+# Builds every visual component with real Beamer and Typst and keeps the pictures.
+on:
+  push:
+    branches: [feat/visual-components]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/src/engines/**'
+      - 'backend/test/components.test.mjs'
+      - '.github/workflows/visual-render.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Real renders
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libcairo2-dev libpango1.0-dev tar xz-utils perl
+
+      - name: Install workspace dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install managed toolchain
+        run: npm run toolchain:setup
+
+      - name: Render components
+        env:
+          SLIDEFORGE_REQUIRE_TOOLCHAIN: '1'
+          KERNOVA_RENDER_DIR: ${{ github.workspace }}/renders
+        run: |
+          npm run build --workspace @kernova-slides/backend
+          cd backend && node --import ./test-setup.mjs --test test/components.test.mjs
+
+      - name: Upload pictures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: component-renders
+          path: renders/
+          retention-days: 14
